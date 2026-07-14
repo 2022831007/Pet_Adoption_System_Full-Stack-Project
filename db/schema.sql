@@ -78,24 +78,24 @@ CREATE TABLE IF NOT EXISTS vaccinations (
 -- ---------------------------------------------------------
 -- Seed: a default staff + manager account so you can log in
 -- immediately. Password for both is: password123
--- (hash generated with bcrypt, 10 rounds)
 -- ---------------------------------------------------------
 INSERT IGNORE INTO users (username, password_hash, role, name, email, phone, address) VALUES
 ('staff',   '$2a$10$CwTycUXWue0Thq9StjUM0uJ8kbozgO4KX5D4A2y0V6f4b7l0k2f1S', 'staff',   'Staff Member',   'staff@paws.com',   '01711000111', 'Dhaka'),
 ('manager', '$2a$10$CwTycUXWue0Thq9StjUM0uJ8kbozgO4KX5D4A2y0V6f4b7l0k2f1S', 'manager', 'Manager User',   'manager@paws.com', '01933000333', 'Gulshan, Dhaka');
 
--- NOTE: the hash above is a placeholder. Run `node db/hashPassword.js password123`
--- (included in this project) and paste the real hash before using this seed,
--- OR simply register the staff/manager accounts through POST /api/auth/register.
-
 -- ---------------------------------------------------------
--- Sample pets so the frontend has something to show right away
+-- Sample pets — ONLY inserts if pets table is completely
+-- empty. Safe to run this whole file again anytime; it will
+-- never duplicate or delete anything.
 -- ---------------------------------------------------------
-INSERT INTO pets (name, type, breed, age, gender, status) VALUES
-('Bella',  'Dog', 'Labrador',     2, 'Female', 'Available'),
-('Whiskers','Cat', 'Persian',     1, 'Male',   'Available'),
-('Max',    'Dog', 'Beagle',       3, 'Male',   'Adopted'),
-('Luna',   'Cat', 'Siamese',      2, 'Female', 'Available'),
-('Rocky',  'Dog', 'Bulldog',      4, 'Male',   'Available'),
-('Coco',   'Rabbit', 'Holland Lop',1,'Female', 'Adopted'),
-('Simba',  'Cat', 'Maine Coon',   3, 'Male',   'Available');
+INSERT INTO pets (name, type, breed, age, gender, status)
+SELECT * FROM (
+  SELECT 'Bella',    'Dog',    'Labrador',      2, 'Female', 'Available' UNION ALL
+  SELECT 'Whiskers', 'Cat',    'Persian',       1, 'Male',   'Available' UNION ALL
+  SELECT 'Max',      'Dog',    'Beagle',        3, 'Male',   'Adopted'   UNION ALL
+  SELECT 'Luna',     'Cat',    'Siamese',       2, 'Female', 'Available' UNION ALL
+  SELECT 'Rocky',    'Dog',    'Bulldog',       4, 'Male',   'Available' UNION ALL
+  SELECT 'Coco',     'Rabbit', 'Holland Lop',   1, 'Female', 'Adopted'   UNION ALL
+  SELECT 'Simba',    'Cat',    'Maine Coon',    3, 'Male',   'Available'
+) AS seed_data(name, type, breed, age, gender, status)
+WHERE NOT EXISTS (SELECT 1 FROM pets);

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paws & Home — Pet Adoption</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="paw">🐾</span> Paws &amp; Home</div>
+  <nav>
+    <a href="#browse">Browse Pets</a>
+    <a href="#" onclick="scrollToBrowse(); return false;">Adopt</a>
+    <a href="#" onclick="showLoginModal(); return false;">🔐 Login</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <p class="eyebrow">Adoption Center</p>
+    <h1>Every pet deserves<br>a home to run to.</h1>
+    <p>Browse pets currently at our center, check their vaccination status, and start an adoption request in minutes. Our staff handles the rest.</p>
+    <button class="btn btn-primary" onclick="scrollToBrowse()">Browse available pets</button>
+    <div class="hero-stats">
+      <div><div class="num" id="statAvailable">0</div><div class="label">Available now</div></div>
+      <div><div class="num" id="statAdopted">0</div><div class="label">Found homes</div></div>
+      <div><div class="num" id="statTotal">0</div><div class="label">In our care</div></div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <span class="big-paw">🐾</span>
+    <div class="tag">"We don't just place pets.<br>We match families."</div>
+  </div>
+</section>
+
+<section class="wrap" id="browse">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Meet Them</p>
+      <h2>Pets looking for a home</h2>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="searchBox" placeholder="Search by name or breed...">
+    <select id="typeFilter">
+      <option value="">All types</option>
+    </select>
+    <select id="breedFilter">
+      <option value="">All breeds</option>
+    </select>
+    <select id="statusFilter">
+      <option value="">All statuses</option>
+      <option value="Available">Available</option>
+      <option value="Adopted">Adopted</option>
+    </select>
+  </div>
+
+  <div class="grid" id="petGrid"></div>
+</section>
+
+<footer>Pet Adoption Management System — Project Phase Demo · Frontend only</footer>
+
+<!-- Pet detail / adoption request modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">&times;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="overlay" id="loginOverlay">
+  <div class="modal login-modal">
+    <button class="close" onclick="closeLoginModal()">&times;</button>
+    <h2 style="margin-bottom:4px;">🔐 Login</h2>
+    <p style="color:#6B655D;margin-bottom:20px;font-size:14px;">Select your role to access the system</p>
+    
+    <div class="role-selector">
+      <button class="role-btn" onclick="loginAs('staff')">
+        <span class="role-icon">🛠️</span>
+        <div class="role-info">
+          <strong>Staff</strong>
+          <small>Manage pets, adoptions &amp; vaccinations</small>
+        </div>
+      </button>
+      <button class="role-btn" onclick="loginAs('adopter')">
+        <span class="role-icon">👤</span>
+        <div class="role-info">
+          <strong>Adopter</strong>
+          <small>View pets &amp; track adoption history</small>
+        </div>
+      </button>
+      <button class="role-btn" onclick="loginAs('manager')">
+        <span class="role-icon">📊</span>
+        <div class="role-info">
+          <strong>Management</strong>
+          <small>Monitor reports &amp; statistics</small>
+        </div>
+      </button>
+    </div>
+
+    <div id="loginFormContainer" style="display:none;margin-top:20px;">
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter username" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required>
+        </div>
+        <div id="loginError" style="color:#B84C3E;font-size:13px;display:none;margin-bottom:10px;"></div>
+        <div class="modal-actions" style="margin-top:0;">
+          <button type="button" class="btn btn-ghost" onclick="closeLoginModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+      </form>
+      
+      <div style="margin-top:14px;font-size:12px;color:#8a8378;background:#F7F3EA;padding:12px 14px;border-radius:8px;border:1px solid #E1DCCF;">
+        <strong style="display:block;margin-bottom:4px;">🔑 Demo credentials:</strong>
+        Staff: staff / password123<br>
+        Adopter: adopter / password123<br>
+        Manager: manager / password123
+      </div>
+      
+      <div style="margin-top:14px;text-align:center;padding-top:14px;border-top:1px solid #E1DCCF;">
+        <p style="font-size:13px;color:#6B655D;margin:0 0 8px 0;">Haven't registered yet?</p>
+        <button type="button" class="btn btn-primary" onclick="closeLoginModal();showRegisterModal();" style="background:var(--forest);">
+          📝 Create Account Now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="overlay" id="registerOverlay">
+  <div class="modal register-modal">
+    <button class="close" onclick="closeRegisterModal()">&times;</button>
+    <h2 style="margin-bottom:4px;">📝 Create Account</h2>
+    <p style="color:#6B655D;margin-bottom:20px;font-size:14px;">Fill in the details below to register</p>
+    
+    <form id="registerForm" onsubmit="handleRegister(event)">
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="regFullName" placeholder="Enter your full name" required>
+      </div>
+      
+      <div class="field">
+        <label>Username *</label>
+        <input type="text" id="regUsername" placeholder="Choose a username" required>
+      </div>
+      
+      <div class="field">
+        <label>Email *</label>
+        <input type="email" id="regEmail" placeholder="Enter your email" required>
+      </div>
+      
+      <div class="field">
+        <label>Phone *</label>
+        <input type="tel" id="regPhone" placeholder="Enter your phone number" required>
+      </div>
+      
+      <div class="field">
+        <label>Address</label>
+        <input type="text" id="regAddress" placeholder="Enter your address">
+      </div>
+      
+      <div class="field">
+        <label>Select Role *</label>
+        <select id="regRole" required style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid #E1DCCF;font-family:inherit;font-size:13.5px;">
+          <option value="">Select your role</option>
+          <option value="staff">🛠️ Staff - Manage pets, adoptions &amp; vaccinations</option>
+          <option value="adopter">👤 Adopter - View pets &amp; track adoption history</option>
+          <option value="manager">📊 Management - Monitor reports &amp; statistics</option>
+        </select>
+      </div>
+      
+      <div class="field">
+        <label>Password *</label>
+        <input type="password" id="regPassword" placeholder="Choose a password (min 6 characters)" required minlength="6">
+      </div>
+      
+      <div class="field">
+        <label>Confirm Password *</label>
+        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+      </div>
+      
+      <div id="registerError" style="color:#B84C3E;font-size:13px;display:none;margin-bottom:10px;"></div>
+      
+      <div class="modal-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-ghost" onclick="closeRegisterModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="background:var(--forest);">Create Account</button>
+      </div>
+    </form>
+    
+    <div style="margin-top:16px;text-align:center;padding-top:16px;border-top:1px solid #E1DCCF;">
+      <p style="font-size:13px;color:#6B655D;margin:0 0 8px 0;">Already have an account?</p>
+      <button type="button" class="btn btn-ghost" onclick="closeRegisterModal();showLoginModal();">
+        🔐 Login Here
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

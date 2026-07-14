@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paws & Home — Staff Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+
+<!-- ===================== AUTH GATE ===================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand">🐾 Paws Admin</div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="showAuthTab('login')">Login</button>
+      <button type="button" class="auth-tab" id="tabRegisterBtn" onclick="showAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <div id="authLoginPane">
+      <p class="auth-sub">Staff &amp; management access only.</p>
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="field"><label>Username</label><input type="text" id="adminLoginUsername" placeholder="Enter username" required></div>
+        <div class="field"><label>Password</label><input type="password" id="adminLoginPassword" placeholder="Enter password" required></div>
+        <div id="adminLoginError" class="auth-msg" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Login</button>
+      </form>
+      <div class="auth-hint">🔑 Demo: staff / password123 &nbsp;·&nbsp; manager / password123</div>
+      <div class="auth-switch">Not registered yet? <button type="button" class="link-btn" onclick="showAuthTab('register')">Register here</button></div>
+      <div class="auth-switch"><a href="index.html">← Back to public site</a></div>
+    </div>
+
+    <!-- Register form -->
+    <div id="authRegisterPane" style="display:none;">
+      <p class="auth-sub">Create a Staff or Management account.</p>
+      <form id="adminRegisterForm" onsubmit="handleAdminRegister(event)">
+        <div class="field"><label>Full Name *</label><input type="text" id="aRegName" required></div>
+        <div class="field"><label>Username *</label><input type="text" id="aRegUsername" required></div>
+        <div class="field"><label>Email *</label><input type="email" id="aRegEmail" required></div>
+        <div class="field"><label>Phone *</label><input type="tel" id="aRegPhone" required></div>
+        <div class="field"><label>Role *</label>
+          <select id="aRegRole" required>
+            <option value="">Select role</option>
+            <option value="staff">🛠️ Staff</option>
+            <option value="manager">📊 Management</option>
+          </select>
+        </div>
+        <div class="field"><label>Password *</label><input type="password" id="aRegPassword" minlength="6" required></div>
+        <div class="field"><label>Confirm Password *</label><input type="password" id="aRegConfirm" required></div>
+        <div id="adminRegisterError" class="auth-msg" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Account</button>
+      </form>
+      <div class="auth-switch">Already registered? <button type="button" class="link-btn" onclick="showAuthTab('login')">Login please</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD APP ===================== -->
+<div id="dashboardApp" style="display:none;">
+
+<div id="roleBanner" style="display:none;background:#E3A63A;color:#203528;padding:10px 20px;text-align:center;font-weight:600;font-size:14px;position:sticky;top:0;z-index:100;">
+  <span id="roleMessage">Logged in as Staff</span>
+  <a href="#" onclick="adminLogout(); return false;" style="color:#203528;margin-left:20px;text-decoration:underline;font-weight:700;">Logout</a>
+</div>
+
+<div class="layout">
+  <aside>
+    <div class="brand">🐾 Paws Admin</div>
+    <button class="nav-item active" data-panel="overview"><span class="nav-icon">📊</span> Overview</button>
+    <button class="nav-item" data-panel="pets"><span class="nav-icon">🐕</span> Pets</button>
+    <button class="nav-item" data-panel="adopters"><span class="nav-icon">👤</span> Adopters</button>
+    <button class="nav-item" data-panel="adoptions"><span class="nav-icon">📋</span> Adoptions</button>
+    <button class="nav-item" data-panel="vaccinations"><span class="nav-icon">💉</span> Vaccinations</button>
+    <button class="nav-item" data-panel="reports"><span class="nav-icon">📈</span> Reports</button>
+    <div class="sidebar-foot">Logged in as <strong style="color:#fff;" id="sidebarRole">Staff</strong><br><a href="index.html">← Back to public site</a></div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="panel active" id="panel-overview">
+      <div class="topbar">
+        <div><h1>Dashboard overview</h1><div class="sub">Snapshot of the adoption center's activity</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><div class="num" id="ovTotalPets">0</div><div class="label">Total pets</div></div>
+        <div class="stat-card"><div class="num" id="ovAvailable">0</div><div class="label">Available</div></div>
+        <div class="stat-card"><div class="num" id="ovAdopted">0</div><div class="label">Adopted</div></div>
+        <div class="stat-card"><div class="num" id="ovAdopters">0</div><div class="label">Registered adopters</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Recent adoptions</h2></div>
+        <table>
+          <thead><tr><th>Pet</th><th>Adopter</th><th>Date</th></tr></thead>
+          <tbody id="recentAdoptionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PETS -->
+    <section class="panel" id="panel-pets">
+      <div class="topbar">
+        <div><h1>Pet management</h1><div class="sub">Add, update, or remove pet records</div></div>
+        <button class="btn btn-primary" onclick="openPetModal()">+ Add pet</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" id="petSearch" placeholder="Search by name or breed...">
+          <select id="petTypeFilter"><option value="">All types</option></select>
+          <select id="petBreedFilter"><option value="">All breeds</option></select>
+          <select id="petStatusFilter">
+            <option value="">All statuses</option>
+            <option value="Available">Available</option>
+            <option value="Adopted">Adopted</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Breed</th><th>Age</th><th>Gender</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="petsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADOPTERS -->
+    <section class="panel" id="panel-adopters">
+      <div class="topbar">
+        <div><h1>Adopter management</h1><div class="sub">Registered adopters and contact info</div></div>
+        <button class="btn btn-primary" onclick="openAdopterModal()">+ Register adopter</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" id="adopterSearch" placeholder="Search by name, phone, or email...">
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Actions</th></tr></thead>
+          <tbody id="adoptersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADOPTIONS -->
+    <section class="panel" id="panel-adoptions">
+      <div class="topbar">
+        <div><h1>Adoption records</h1><div class="sub">Link an adopter to an available pet</div></div>
+        <button class="btn btn-primary" onclick="openAdoptionModal()">+ Record adoption</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>ID</th><th>Pet</th><th>Adopter</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="adoptionsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VACCINATIONS -->
+    <section class="panel" id="panel-vaccinations">
+      <div class="topbar">
+        <div><h1>Vaccination records</h1><div class="sub">Track vaccine history per pet</div></div>
+        <button class="btn btn-primary" onclick="openVaxModal()">+ Add record</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>ID</th><th>Pet</th><th>Vaccine</th><th>Date given</th><th>Next due</th><th>Actions</th></tr></thead>
+          <tbody id="vaxTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="panel" id="panel-reports">
+      <div class="topbar">
+        <div><h1>Reports</h1><div class="sub">Quick lists for management review</div></div>
+        <button class="btn btn-ghost" onclick="window.print()">🖨 Print report</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Available pets</h2></div>
+        <table><thead><tr><th>Name</th><th>Type</th><th>Breed</th><th>Age</th></tr></thead><tbody id="reportAvailableBody"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Adopted pets</h2></div>
+        <table><thead><tr><th>Name</th><th>Type</th><th>Breed</th><th>Adopted by</th><th>Date</th></tr></thead><tbody id="reportAdoptedBody"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Pet modal -->
+<div class="overlay" id="petOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeOverlay('petOverlay')">&times;</button>
+    <h3 id="petModalTitle">Add pet</h3>
+    <form id="petForm" onsubmit="savePet(event)">
+      <input type="hidden" id="petId">
+      <div class="field"><label>Name</label><input type="text" id="petName" required></div>
+      <div class="field-row">
+        <div class="field"><label>Type</label><input type="text" id="petType" placeholder="Dog, Cat..." required></div>
+        <div class="field"><label>Breed</label><input type="text" id="petBreed" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Age (years)</label><input type="number" id="petAge" min="0" required></div>
+        <div class="field"><label>Gender</label>
+          <select id="petGender"><option>Male</option><option>Female</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="petStatus"><option>Available</option><option>Adopted</option></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeOverlay('petOverlay')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save pet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Adopter modal -->
+<div class="overlay" id="adopterOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeOverlay('adopterOverlay')">&times;</button>
+    <h3 id="adopterModalTitle">Register adopter</h3>
+    <form id="adopterForm" onsubmit="saveAdopter(event)">
+      <input type="hidden" id="adopterId">
+      <div class="field"><label>Full name</label><input type="text" id="adopterName" required></div>
+      <div class="field"><label>Phone</label><input type="tel" id="adopterPhone" required></div>
+      <div class="field"><label>Email</label><input type="email" id="adopterEmail" required></div>
+      <div class="field"><label>Address</label><input type="text" id="adopterAddress" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeOverlay('adopterOverlay')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save adopter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Adoption modal -->
+<div class="overlay" id="adoptionOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeOverlay('adoptionOverlay')">&times;</button>
+    <h3>Record adoption</h3>
+    <form id="adoptionForm" onsubmit="saveAdoption(event)">
+      <div class="field"><label>Pet (available only)</label>
+        <select id="adoptionPet" required></select>
+      </div>
+      <div class="field"><label>Adopter</label>
+        <select id="adoptionAdopter" required></select>
+      </div>
+      <div class="field"><label>Adoption date</label><input type="date" id="adoptionDate" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeOverlay('adoptionOverlay')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Record adoption</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Vaccination modal -->
+<div class="overlay" id="vaxOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeOverlay('vaxOverlay')">&times;</button>
+    <h3>Add vaccination record</h3>
+    <form id="vaxForm" onsubmit="saveVax(event)">
+      <div class="field"><label>Pet</label><select id="vaxPet" required></select></div>
+      <div class="field"><label>Vaccine name</label><input type="text" id="vaxName" required></div>
+      <div class="field-row">
+        <div class="field"><label>Date administered</label><input type="date" id="vaxDate" required></div>
+        <div class="field"><label>Next due date</label><input type="date" id="vaxNext" required></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeOverlay('vaxOverlay')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+</div><!-- /#dashboardApp -->
+
+<script src="api.js"></script>
+<script src="admin-script.js"></script>
+</body>
+</html>
